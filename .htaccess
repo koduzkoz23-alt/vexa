@@ -1,0 +1,43 @@
+# Vexa AI — Apache Güvenlik ve Yönlendirme Kuralları
+
+# Dizin listelemeyi kapat
+Options -Indexes
+
+# .env, dotfile (.htaccess, .htpasswd, .git, .gitignore) ve hassas dosyaları engelle
+<FilesMatch "(^\.|^composer\.(json|lock)$|^package(-lock)?\.json$|^bun\.lock$|^firestore\.rules(\.test\.ts)?$|^firebase-.*\.json$|^security_spec\.md$|^server\.ts$|^tsconfig\.json$|^vite\.config\.ts$|^eslint\.config\.js$|^router\.php$|\.(env|log|sql|bak|sh)$)">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # .env veya gizli klasör (.git, .aistudio, server, scripts) isteklerini anında 403 ile reddet
+  RewriteRule (^|/)\. - [F,L]
+  RewriteRule ^(server|scripts|node_modules)(/|$) - [F,L]
+
+  # /api/health isteğini health.php'ye yönlendir
+  RewriteRule ^api/health/?$ health.php [L,QSA]
+
+  # PHP uçlarını doğrudan çalıştır
+  RewriteRule ^(health|model_router)\.php$ - [L]
+
+  # Var olan statik dosya veya dizinleri doğrudan sun
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # SPA rotalarını (ör. /auth) index.html'e yönlendir
+  RewriteRule ^ index.html [L]
+</IfModule>

@@ -1,0 +1,6 @@
+{
+  "name": "Kozmik Zihin AI",
+  "description": "Kozmik Zihin bilim ve evren platformu için canlı site bağlantılı, çok modlu ve koyu uzay temalı yapay zeka sohbet uygulaması.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

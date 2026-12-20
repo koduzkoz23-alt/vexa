@@ -1,0 +1,586 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and active subscription tier isolated strictly to the account owner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified account email address (PII, owner-only).",
+          "minLength": 3,
+          "maxLength": 320
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name shown in Vexa workspace.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "format": "uri",
+          "description": "Optional avatar URL from identity provider.",
+          "maxLength": 1024
+        },
+        "planTier": {
+          "type": "string",
+          "description": "Active subscription tier.",
+          "enum": ["free", "go", "plus", "pro", "business"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated."
+        }
+      },
+      "required": ["uid", "email", "displayName", "planTier", "createdAt", "updatedAt"]
+    },
+    "KullaniciProfile": {
+      "title": "KullaniciProfile",
+      "description": "Standardized camelCase Vexa user record linked to Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified account email address.",
+          "minLength": 3,
+          "maxLength": 320
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "photoUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "Optional camelCase avatar URL.",
+          "maxLength": 1024
+        },
+        "planTier": {
+          "type": "string",
+          "description": "Active subscription tier.",
+          "enum": ["free", "go", "plus", "pro", "business"]
+        },
+        "providerId": {
+          "type": "string",
+          "description": "Authentication provider identifier.",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated."
+        },
+        "lastLoginAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest sign-in."
+        }
+      },
+      "required": ["uid", "email", "displayName", "planTier", "providerId", "createdAt", "updatedAt", "lastLoginAt"]
+    },
+    "MesajKaydi": {
+      "title": "MesajKaydi",
+      "description": "Question/answer turn record stored in top-level mesajlar collection.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Record document identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "conversationId": {
+          "type": "string",
+          "description": "Associated conversation identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "soru": {
+          "type": "string",
+          "description": "User prompt text.",
+          "maxLength": 16000
+        },
+        "cevap": {
+          "type": "string",
+          "description": "Assistant answer text.",
+          "maxLength": 32000
+        },
+        "mod": {
+          "type": "string",
+          "description": "Assistant mode used for the turn.",
+          "enum": ["fast", "deep", "image-gen", "web-search", "deep-research"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when Q&A pair was saved."
+        }
+      },
+      "required": ["id", "uid", "conversationId", "soru", "cevap", "mod", "createdAt"]
+    },
+    "SystemLogDoc": {
+      "title": "SystemLogDoc",
+      "description": "Application and API error log entry scoped strictly to the authenticated user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Log document identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "source": {
+          "type": "string",
+          "description": "Origin of the error.",
+          "enum": ["app", "api", "firestore", "ui"]
+        },
+        "level": {
+          "type": "string",
+          "description": "Severity level.",
+          "enum": ["error", "warn"]
+        },
+        "message": {
+          "type": "string",
+          "description": "Error summary message.",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "context": {
+          "type": "string",
+          "description": "Diagnostic context note without secrets.",
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the error event."
+        }
+      },
+      "required": ["id", "uid", "source", "level", "message", "createdAt"]
+    },
+    "HataBildirimiDoc": {
+      "title": "HataBildirimiDoc",
+      "description": "User-submitted bug report from the Hata bildir modal.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Bug report identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "description": "Reporter Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "description": "Bug category.",
+          "enum": ["arayuz", "yanit-kalitesi", "hiz", "harita", "diger"]
+        },
+        "summary": {
+          "type": "string",
+          "description": "Short issue summary.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "details": {
+          "type": "string",
+          "description": "Detailed reproduction steps.",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "environmentNote": {
+          "type": "string",
+          "description": "Viewport and active plan context.",
+          "maxLength": 240
+        },
+        "status": {
+          "type": "string",
+          "description": "Report workflow status.",
+          "enum": ["open"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when report was created."
+        }
+      },
+      "required": ["id", "uid", "category", "summary", "details", "status", "createdAt"]
+    },
+    "DosyaKaydiDoc": {
+      "title": "DosyaKaydiDoc",
+      "description": "Validated uploaded media/file metadata and HTML Artifact versions matched by uid.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "File record identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "description": "Asset category.",
+          "enum": ["image", "file", "artifact_html"]
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Sanitized file name.",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "extension": {
+          "type": "string",
+          "description": "Validated lowercase file extension.",
+          "enum": ["png", "jpg", "jpeg", "webp", "gif", "pdf", "txt", "md", "csv", "tsv", "json", "xml", "html", "htm", "php", "sql", "lua", "ts", "js", "py", "doc", "docx", "xls", "xlsx", "ppt", "pptx"]
+        },
+        "mimeType": {
+          "type": "string",
+          "description": "MIME type string.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "description": "File byte length bounded to 15 MB."
+        },
+        "artifactId": {
+          "type": "string",
+          "description": "Associated HTML Artifact identifier if applicable.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "versionNumber": {
+          "type": "integer",
+          "description": "Artifact version number (v1, v2, ...)."
+        },
+        "versionSummary": {
+          "type": "string",
+          "description": "Short version summary.",
+          "maxLength": 200
+        },
+        "contentPreview": {
+          "type": "string",
+          "description": "Bounded HTML artifact source or text excerpt (never binary blobs).",
+          "maxLength": 120000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when saved."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated."
+        }
+      },
+      "required": ["id", "uid", "kind", "fileName", "extension", "mimeType", "sizeBytes", "createdAt", "updatedAt"]
+    },
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "Cloud-synced workspace preferences for Vexa.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Preference document identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "general": {
+          "type": "object",
+          "description": "General preferences map."
+        },
+        "appearance": {
+          "type": "object",
+          "description": "Appearance preferences map."
+        },
+        "voice": {
+          "type": "object",
+          "description": "Voice synthesis and microphone preferences map."
+        },
+        "personalization": {
+          "type": "object",
+          "description": "Assistant tone, custom instructions, and memory toggles map."
+        },
+        "appSettings": {
+          "type": "object",
+          "description": "Core application settings map."
+        },
+        "sidebarPrefs": {
+          "type": "object",
+          "description": "Sidebar visibility preferences map."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["id", "ownerId", "createdAt", "updatedAt"]
+    },
+    "ConversationDoc": {
+      "title": "ConversationDoc",
+      "description": "Conversation metadata header owned by a user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Conversation document identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Conversation title.",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "archived": {
+          "type": "boolean",
+          "description": "Whether conversation is archived."
+        },
+        "messageCount": {
+          "type": "integer",
+          "description": "Count of synced messages in conversation."
+        },
+        "lastMessagePreview": {
+          "type": "string",
+          "description": "Short excerpt of the latest message.",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["id", "ownerId", "title", "archived", "messageCount", "createdAt", "updatedAt"]
+    },
+    "MessageDoc": {
+      "title": "MessageDoc",
+      "description": "Individual chat message inside a user's conversation.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Message document identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "conversationId": {
+          "type": "string",
+          "description": "Parent conversation identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "description": "Message author role.",
+          "enum": ["user", "assistant"]
+        },
+        "content": {
+          "type": "string",
+          "description": "Message text content.",
+          "maxLength": 32000
+        },
+        "attachmentMeta": {
+          "type": "array",
+          "description": "Bounded attachment metadata list."
+        },
+        "sources": {
+          "type": "array",
+          "description": "Bounded list of referenced sources."
+        },
+        "isError": {
+          "type": "boolean",
+          "description": "Indicates an assistant error response."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when message was recorded."
+        }
+      },
+      "required": ["id", "ownerId", "conversationId", "role", "content", "isError", "createdAt"]
+    },
+    "ProjectDoc": {
+      "title": "ProjectDoc",
+      "description": "User workspace project item shown in sidebar.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Project document identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Project display name.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["id", "ownerId", "name", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only user profile containing verified email, display name, and subscription tier."
+    },
+    "/kullanicilar/{uid}": {
+      "schema": { "$ref": "#/entities/KullaniciProfile" },
+      "description": "Owner-only standardized camelCase user profile connected to Firebase Auth UID."
+    },
+    "/mesajlar/{mesajId}": {
+      "schema": { "$ref": "#/entities/MesajKaydi" },
+      "description": "Owner-only Q&A conversation turn records (uid, soru, cevap, mod, createdAt)."
+    },
+    "/system_logs/{logId}": {
+      "schema": { "$ref": "#/entities/SystemLogDoc" },
+      "description": "Owner-only application and API runtime error logs."
+    },
+    "/hata_bildirimleri/{raporId}": {
+      "schema": { "$ref": "#/entities/HataBildirimiDoc" },
+      "description": "Owner-only user bug reports submitted via Hata bildir."
+    },
+    "/dosyalar/{dosyaId}": {
+      "schema": { "$ref": "#/entities/DosyaKaydiDoc" },
+      "description": "Owner-only validated media/file records and HTML Artifact versions matched by uid."
+    },
+    "/users/{userId}/preferences/{prefId}": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "Owner-only cloud-synced workspace preferences."
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/ConversationDoc" },
+      "description": "Owner-only conversation headers for cross-device chat synchronization."
+    },
+    "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/MessageDoc" },
+      "description": "Owner-only messages belonging to a parent conversation."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/ProjectDoc" },
+      "description": "Owner-only workspace projects shown in the sidebar."
+    }
+  }
+}
